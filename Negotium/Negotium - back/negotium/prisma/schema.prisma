@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+  moduleFormat = "cjs" 
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+    id Int @id @default(autoincrement())
+    email String @unique
+    firstName String?
+    lastName String?
+    hash String
+    role Role @default(USER)
+    createdAt DateTime @default(now())
+
+}
+
+model Product {
+    id Int @id @default(autoincrement())
+    SKU String? @unique
+    name String
+    description String
+    categoryName String 
+    category Category @relation(fields: [categoryName], references: [name])
+    typeName String 
+    type Type @relation(fields: [typeName], references: [name])
+    status Status @default(DRAFT)
+    costPrice Float
+    markup Float
+    salePrice Float
+    images String[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    inventoryItems InventoryItem[]
+    stockMovements StockMovement[]
+}
+
+model Category {
+  id Int @id @default(autoincrement())
+  name String @unique
+  categoryCode String @unique
+  types Type[]
+  products Product[]
+
+}
+
+model Type {
+  id Int @id @default(autoincrement())
+  name String @unique
+  typeCode String @unique
+  categoryCode String
+  category Category @relation(fields: [categoryCode], references: [categoryCode])
+  products Product[]
+}
+
+model Location {
+  id Int @id @default(autoincrement())
+  name String
+  country String
+  city String
+  street String
+  inventories Inventory[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Inventory {
+  id Int @id @default(autoincrement())
+  name String
+  locationId Int
+  location Location @relation(fields: [locationId],  references: [id])
+  inventoryItems InventoryItem[]
+  categories String[]
+  toInventoryMovements StockMovement[] @relation("ToInventory")
+  fromInventoryMovements StockMovement[] @relation("FromInventory")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+}
+
+model InventoryItem {
+  inventoryId Int
+  inventory Inventory @relation(fields: [inventoryId], references: [id])
+  productId Int
+  product Product @relation(fields: [productId], references: [id])
+  quantity Int
+
+  @@id([inventoryId, productId])
+}
+
+model StockMovement {
+  id Int @id @default(autoincrement())
+  productId Int
+  product Product @relation(fields: [productId], references: [id])
+  fromInventoryId Int?
+  fromInventory Inventory? @relation("FromInventory", fields: [fromInventoryId], references: [id])
+  toInventoryId Int?
+  toInventory Inventory? @relation("ToInventory", fields: [toInventoryId], references: [id])
+  quantity Int
+  type MovementType
+
+}
+
+enum Status {
+    DRAFT
+    ACTIVE
+    UNAVAILABLE
+}
+
+enum MovementType {
+  IN
+  OUT
+  TRANSFER
+  ADJUSTMENT
+}
+
+enum Role {
+    USER
+    ADMIN
+}

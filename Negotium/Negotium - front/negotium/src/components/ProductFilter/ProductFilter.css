@@ -1,0 +1,35 @@
+.product-filters{
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    height: 100%;
+    margin-left: 30%;
+    margin-right: 30%;
+}
+
+.filter-area{
+    width: 100%;
+}
+
+.margin-top-50{
+    margin-top: 50px;
+}
+
+.filter-input-group{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.filter-input-button{
+    background-image: linear-gradient(to bottom right, #33a0d7, #2360ca);
+    margin-bottom: 20px;
+    padding: 8px;
+    border-radius: 5px;
+    margin-left: 20px;
+    cursor: pointer;
+    color: #eef9fc;
+    transition: 0.3s;
+}
+
+
